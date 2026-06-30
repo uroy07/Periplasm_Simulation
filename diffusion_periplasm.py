@@ -1,6 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
+#generates timepoints
 def getTimes(nSteps, dt):
     times =[0]
 
@@ -9,7 +10,8 @@ def getTimes(nSteps, dt):
 
     return times
 
-def sphere_over(x, y, z, nSteps, D, dt, R1, R2, L):
+def periplasm(x, y, z, nSteps, D, dt, R1, R2, L):
+    #initializing position
     positions = [[x], [y], [z]]
     xNew, yNew, zNew = x, y, z
 
@@ -26,6 +28,7 @@ def sphere_over(x, y, z, nSteps, D, dt, R1, R2, L):
         elif(zNew < 0):
             magnitudeNew = np.sqrt(xNew ** 2 + yNew ** 2 + zNew ** 2)
 
+        #continuing to reflect until within bounds
         while(magnitudeNew > R2 or magnitudeNew < R1):  
             unitNewX, unitNewY = xNew / magnitudeNew, yNew / magnitudeNew
 
@@ -65,12 +68,13 @@ def sphere_over(x, y, z, nSteps, D, dt, R1, R2, L):
 
     return positions
 
+#simulating particles
 steps = 1000
 N = 1000
 sqMean = [0] * (steps + 1)
 
 for i in range(N):
-    positions1 = sphere_over(0, 0, 0.5, steps, 2, 0.001, 0.20, 0.25, 1)
+    positions1 = periplasm(0, 0, 0.5, steps, 2, 0.001, 0.20, 0.25, 1)
     for j in range(steps + 1):
         sqMean[j] += (positions1[0][j] - positions1[0][0]) ** 2 + (positions1[1][j] - positions1[1][0]) ** 2 + (positions1[2][j] - positions1[2][0]) ** 2
 
@@ -78,17 +82,20 @@ for i in range(steps + 1):
     sqMean[i] = sqMean[i]/N
 
 timepoints = getTimes(steps, 0.001)
+
+#graphing MSD vs time
 plt.plot(timepoints, sqMean)
 plt.xlabel("Time (us)")
 plt.ylabel("MSD")
 plt.show()
 
+#graphing trajectories of four particles
 fig = plt.figure()
 ax = fig.add_subplot(111, projection="3d")
 
-positions2 = sphere_over(-0.25, 0, 0.25, steps, 2, 0.001, 0.20, 0.25, 1)
-positions3 = sphere_over(0.20, 0, 1, steps, 2, 0.001, 0.20, 0.25, 1)
-positions4 = sphere_over(0, 0, -0.25, steps, 2, 0.001, 0.20, 0.25, 1)
+positions2 = periplasm(-0.25, 0, 0.25, steps, 2, 0.001, 0.20, 0.25, 1)
+positions3 = periplasm(0.20, 0, 1, steps, 2, 0.001, 0.20, 0.25, 1)
+positions4 = periplasm(0, 0, -0.25, steps, 2, 0.001, 0.20, 0.25, 1)
 
 ax.plot(
     positions1[0],

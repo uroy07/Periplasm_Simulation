@@ -10,7 +10,7 @@ def getTimes(nSteps, dt):
 
     return times
 
-def sphere_over(x, y, z, nSteps, D, dt, R1, R2, L):
+def cylinder_shell(x, y, z, nSteps, D, dt, R1, R2, L):
     #initializing position
     positions = [[x], [y], [z]]
     xNew, yNew, zNew = x, y, z
@@ -46,13 +46,13 @@ def sphere_over(x, y, z, nSteps, D, dt, R1, R2, L):
 
     return positions
 
-#simulating particle
+#simulating particles
 steps = 1000
 N = 1000
 sqMean = [0] * (steps + 1)
 
 for i in range(N):
-    positions1 = sphere_over(0, 0.45, 1, steps, 2, 0.001, 0.4, 0.5, 2)
+    positions1 = cylinder_shell(0, 0.45, 1, steps, 2, 0.001, 0.4, 0.5, 2)
     for j in range(steps + 1):
         sqMean[j] += (positions1[0][j] - positions1[0][0]) ** 2 + (positions1[1][j] - positions1[1][0]) ** 2 + (positions1[2][j] - positions1[2][0]) ** 2
 
@@ -68,9 +68,9 @@ plt.ylabel("MSD")
 plt.show()
 
 #graphing trajectories of four particles
-positions2 = sphere_over(-0.45, 0, 0.25, steps, 2, 0.001, 0.4, 0.5, 2)
-positions3 = sphere_over(0.40, 0, 1.75, steps, 2, 0.001, 0.4, 0.5, 2)
-positions4 = sphere_over(0, -0.5, 1.5, steps, 2, 0.001, 0.4, 0.5, 2)
+positions2 = cylinder_shell(-0.45, 0, 0.25, steps, 2, 0.001, 0.4, 0.5, 2)
+positions3 = cylinder_shell(0.40, 0, 1.75, steps, 2, 0.001, 0.4, 0.5, 2)
+positions4 = cylinder_shell(0, -0.5, 1.5, steps, 2, 0.001, 0.4, 0.5, 2)
 
 fig = plt.figure()
 ax = fig.add_subplot(111, projection="3d")

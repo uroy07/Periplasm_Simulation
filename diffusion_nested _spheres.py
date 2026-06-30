@@ -9,7 +9,7 @@ def getTimes(nSteps, dt):
 
     return times
 
-def sphere_over( x, y, z, nSteps, D, dt, R1, R2):
+def sphere_shell( x, y, z, nSteps, D, dt, R1, R2):
     #initializing position
     positions = [[x, y, z]]
     xNew, yNew, zNew = x, y, z
@@ -47,7 +47,7 @@ N = 1000
 sqMean = [0] * (steps + 1)
 
 for i in range(N):
-    positions1 = sphere_over(0, 0.78, 0, steps, 2, 0.001, 0.775, 0.8)
+    positions1 = sphere_shell(0, 0.78, 0, steps, 2, 0.001, 0.775, 0.8)
     for j in range(steps + 1):
         sqMean[j] += (positions1[j][0] - positions1[0][0]) ** 2 + (positions1[j][1] - positions1[0][1]) ** 2 + (positions1[j][2] - positions1[0][2]) ** 2
 
@@ -64,9 +64,9 @@ plt.show()
 
 #graphing trajectories of four particles
 positions1 = np.array(positions1)
-positions2 = np.array(sphere_over(-0.78, 0, 0, steps, 5, 0.001, 0.775, 0.8))
-positions3 = np.array(sphere_over(0, 0, -0.78, steps, 5, 0.001, 0.775, 0.8))
-positions4 = np.array(sphere_over(0.5, -0.5, 0.37, steps, 5, 0.001, 0.775, 0.8))
+positions2 = np.array(sphere_shell(-0.78, 0, 0, steps, 5, 0.001, 0.775, 0.8))
+positions3 = np.array(sphere_shell(0, 0, -0.78, steps, 5, 0.001, 0.775, 0.8))
+positions4 = np.array(sphere_shell(0.5, -0.5, 0.37, steps, 5, 0.001, 0.775, 0.8))
 
 fig = plt.figure()
 ax = fig.add_subplot(111, projection="3d")

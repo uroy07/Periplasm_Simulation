@@ -108,24 +108,24 @@ sqMean = [0] * (steps + 1)
 sqMean2 = [0] * (steps + 1)
 
 for i in range(N):
-    positions = sphere(steps, 6.6, 0.001, 1)
-    positions2 = sphere_over(steps, 6.6, 0.001, 1)
+    positions = sphere(steps, 2, 0.001, 0.8)
+    positions2 = sphere_over(steps, 2, 0.001, 0.8)
     for j in range(steps + 1):
         sqMean[j] += positions[0][0][j] ** 2 + positions[0][1][j] ** 2 + positions[0][2][j] ** 2
         sqMean2[j] += positions2[0][0][j] ** 2 + positions2[0][1][j] ** 2 + positions2[0][2][j] ** 2
 
 for i in range(steps + 1):
-    sqMean[i] = np.sqrt(sqMean[i]/N)
-    sqMean2[i] = np.sqrt(sqMean2[i]/N)
+    sqMean[i] = sqMean[i]/N
+    sqMean2[i] = sqMean2[i]/N
 
 #plotting RMSD vs. time
 plt.plot(positions[1], sqMean, label = "Incoming")
 plt.plot(positions2[1], sqMean2, label = "Overshoot")
 plt.xlabel("Time (us)")
-plt.ylabel("RMSD")
+plt.ylabel("MSD")
 plt.legend()
 plt.show()
-"""
+
 #plotting single particle trajectory for overshoot
 fig = plt.figure()
 ax = fig.add_subplot(111, projection="3d")
@@ -139,7 +139,7 @@ ax.set_ylabel("y")
 ax.set_zlabel("z")
 ax.set_title("Trajectory of Single Particle (Overshoot)")
 plt.show()
-"""
+
 #plotting single particle trajectory for incoming
 fig2 = plt.figure()
 ax = fig2.add_subplot(111, projection="3d")
