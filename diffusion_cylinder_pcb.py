@@ -42,58 +42,62 @@ def cylinder(x, y, z, nSteps, D, dt, R, L):
 
     return positions
 
-#simulating particles
-steps = 1000
-N = 1000
-sqMean = [0] * (steps + 1)
+def main():
+    #simulating particles
+    steps = 1000
+    N = 1000
+    sqMean = [0] * (steps + 1)
 
-for i in range(N):
-    positions1 = cylinder(0, 0, 1, steps, 2, 0.001, 0.5, 2)
-    for j in range(steps + 1):
-        sqMean[j] += (positions1[0][j] - positions1[0][0]) ** 2 + (positions1[1][j] - positions1[1][0]) ** 2 + (positions1[2][j] - positions1[2][0]) ** 2
+    for i in range(N):
+        positions1 = cylinder(0, 0, 1, steps, 5, 0.1, 0.5, 2)
+        for j in range(steps + 1):
+            sqMean[j] += (positions1[0][j] - positions1[0][0]) ** 2 + (positions1[1][j] - positions1[1][0]) ** 2 + (positions1[2][j] - positions1[2][0]) ** 2
 
-for i in range(steps + 1):
-    sqMean[i] = sqMean[i]/N
+    for i in range(steps + 1):
+        sqMean[i] = sqMean[i]/N
 
-timepoints = getTimes(steps, 0.001)
+    timepoints = getTimes(steps, 0.001)
 
-#graphing MSD vs time
-plt.plot(timepoints, sqMean)
-plt.xlabel("Time (us)")
-plt.ylabel("MSD")
-plt.show()
+    #graphing MSD vs time
+    plt.plot(timepoints, sqMean)
+    plt.xlabel("Time (us)")
+    plt.ylabel("MSD")
+    plt.show()
 
-#graphing trajectories of four particles
-positions2 = cylinder(0, 0, 0.25, steps, 5, 0.001, 0.5, 2)
-positions3 = cylinder(0.2, 0.2, 1.25, steps, 5, 0.001, 0.5, 2)
-positions4 = cylinder(-0.2, -0.2, 1.75, steps, 5, 0.001, 0.5, 2)
+    #graphing trajectories of four particles
+    positions2 = cylinder(0, 0, 0.25, steps, 5, 0.001, 0.5, 2)
+    positions3 = cylinder(0.2, 0.2, 1.25, steps, 5, 0.001, 0.5, 2)
+    positions4 = cylinder(-0.2, -0.2, 1.75, steps, 5, 0.001, 0.5, 2)
 
-fig = plt.figure()
-ax = fig.add_subplot(111, projection="3d")
+    fig = plt.figure()
+    ax = fig.add_subplot(111, projection="3d")
 
-ax.plot(
-    positions1[0],
-    positions1[1],
-    positions1[2]
-)
-ax.plot(
-    positions2[0],
-    positions2[1],
-    positions2[2]
-)
-ax.plot(
-    positions3[0],
-    positions3[1],
-    positions3[2]
-)
-ax.plot(
-    positions4[0],
-    positions4[1],
-    positions4[2]
-)
+    ax.plot(
+        positions1[0],
+        positions1[1],
+        positions1[2]
+    )
+    ax.plot(
+        positions2[0],
+        positions2[1],
+        positions2[2]
+    )
+    ax.plot(
+        positions3[0],
+        positions3[1],
+        positions3[2]
+    )
+    ax.plot(
+        positions4[0],
+        positions4[1],
+        positions4[2]
+    )
 
-ax.set_xlabel("x")
-ax.set_ylabel("y")
-ax.set_zlabel("z")
-ax.set_title("Trajectories of Four Particles Staring at Different Points")
-plt.show()
+    ax.set_xlabel("x")
+    ax.set_ylabel("y")
+    ax.set_zlabel("z")
+    ax.set_title("Trajectories of Four Particles Staring at Different Points")
+    plt.show()
+
+if __name__ == "__main__":
+    main()

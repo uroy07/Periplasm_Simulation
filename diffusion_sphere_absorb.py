@@ -10,7 +10,7 @@ def sphere_absorb(nSteps, D, dt, R, numMolec):
     molTrack = [numMolec] * (nSteps + 1)
     
     sqAvg = [0] * (nSteps + 1)
-    xNew, yNew, zNew = 0, 0 ,0
+    xNew, yNew, zNew = 0, 0, 0
     
     #tracking number of molecules in the sphere and the total square displacement
     for mol in range(numMolec):

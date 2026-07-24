@@ -60,7 +60,7 @@ N = 1000
 sqMean = [0] * (steps + 1)
 
 for i in range(N):
-    positions1 = capsule(0, 0, 0.5, steps, 2, 0.001, 0.25, 1)
+    positions1 = capsule(0, 0, 0.5, steps, 0.2, 0.001, 0.25, 1)
     for j in range(steps + 1):
         sqMean[j] += (positions1[0][j] - positions1[0][0]) ** 2 + (positions1[1][j] - positions1[1][0]) ** 2 + (positions1[2][j] - positions1[2][0]) ** 2
 
@@ -79,9 +79,9 @@ plt.show()
 fig = plt.figure()
 ax = fig.add_subplot(111, projection="3d")
 
-positions2 = capsule(-0.25, 0, 0.25, steps, 2, 0.001, 0.25, 1)
-positions3 = capsule(0.20, 0, 1, steps, 2, 0.001, 0.25, 1)
-positions4 = capsule(0, 0, -0.25, steps, 2, 0.001, 0.25, 1)
+positions2 = capsule(-0.25, 0, 0.25, steps, 0.2, 0.001, 0.25, 1)
+positions3 = capsule(0.20, 0, 1, steps, 0.2, 0.001, 0.25, 1)
+positions4 = capsule(0, 0, -0.25, steps, 0.2, 0.001, 0.25, 1)
 
 ax.plot(
     positions1[0],
