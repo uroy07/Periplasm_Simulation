@@ -1,6 +1,8 @@
 import numpy as np
 import matplotlib.pyplot as plt
+from scipy.integrate import simpson
 
+#reflecting incident vector condition
 def sphere(nSteps, D, dt, R):
     #initializing positions and time
     positions = [[0], [0], [0]]
@@ -71,6 +73,7 @@ def sphere(nSteps, D, dt, R):
 
     return [positions, times]
 
+#reflecting overshoot condition
 def sphere_over(nSteps, D, dt, R):
     #initializing position and time
     positions = [[0], [0], [0]]
@@ -88,7 +91,7 @@ def sphere_over(nSteps, D, dt, R):
         
         #magnitude of the next position
         magnitudeNew = np.sqrt(xNew ** 2 + yNew ** 2 + zNew ** 2)
-
+        
         #reflecting the overshoot in comparison to the sphere boundary
         while(magnitudeNew > R):
             d = magnitudeNew - R
@@ -96,6 +99,7 @@ def sphere_over(nSteps, D, dt, R):
             xNew, yNew, zNew = [xNew - 2 * d * unitNew[0],
                       yNew - 2 * d * unitNew[1],
                       zNew - 2 * d * unitNew[2]]
+            
             magnitudeNew = np.sqrt(xNew ** 2 + yNew ** 2 + zNew ** 2)
             
         #adding new position to trajectory
@@ -105,38 +109,117 @@ def sphere_over(nSteps, D, dt, R):
         
     return [positions, times]
 
+#finding roots
+def newton_raphson(x0, tol=1e-8, max_iter=100):
+    x = x0
+    for i in range(max_iter):
+        fx = np.tan(x) - x
+        dfx = 1 / np.cos(x) ** 2 - 1
+        if dfx == 0:
+            return None
+        x_new = x - fx / dfx
+        if abs(x_new - x) < tol:
+            return x_new
+        x = x_new
+    return None
+
+#calculates the concentration at a specific time and position
+def sphere_calc_conc(t, N, R, r, D, alphas):
+    v_sum = 0
+    if r == 0:
+        return v_sum  # Avoid division by zero at the center
+    for alpha in alphas:
+        term = (N / (2 * np.pi * R * r)) * ((alpha ** 2 + 1) / (alpha ** 2)) * np.sin(r * (alpha/R)) * alpha/R * np.exp(-D * (alpha/R)**2 * t)
+        v_sum += term
+     
+    return v_sum + 3 * N / (4 * np.pi * R**3)
+
+#calculates rmsd at a specific time
+def sphere_rmsd_analytical(t, N, D, R, r_values, alphas):
+    v_r_t = np.array([sphere_calc_conc(t, N, R, r, D, alphas) for r in r_values])
+    
+    r_squared_v = r_values ** 4 * v_r_t
+    r_v = r_values ** 2 * v_r_t
+
+    num = simpson(r_squared_v, r_values)
+    den = simpson(r_v, r_values)
+
+    print("Analytical RMSD at Time " + str(t) + " has been calculated.")
+    if num/den >= 0:
+        return np.sqrt(num/den)
+    
+    return None
+
 def main():
-    #finding MSD at each timepoint
-    steps = 1000
+    #finding RMSD at each timepoint
+    steps = 1500
     N = 1000
-    msd = [0] * (steps + 1)
-    msd1 = [0] * (steps + 1)
+    R = 0.5
+    D = 0.7
+    dt = 0.000001
+
+    rmsd = [0] * (steps + 1)
+    rmsd1 = [0] * (steps + 1)
 
     for i in range(N):
-        positions = sphere(steps, 2, 0.001, 0.8) #trajectories when reflection is based on the incident vector
-        positions1 = sphere_over(steps, 2, 0.001, 0.8) #trajectories when reflection is based on the overshoot
+        positions = sphere(steps, D, dt, R) #trajectories when reflection is based on the incident vector
+        print("Particle number " + str(i + 1) + " of " + str(N) + " has been simulated using the incident vector.")
+        positions1 = sphere_over(steps, D, dt, R) #trajectories when reflection is based on the overshoot
+        print("Particle number " + str(i + 1) + " of " + str(N) + " has been simulated using the overshoot.")
 
         for j in range(steps + 1):
             #finding sum of square displacements 
-            msd[j] += positions[0][0][j] ** 2 + positions[0][1][j] ** 2 + positions[0][2][j] ** 2
-            msd1[j] += positions1[0][0][j] ** 2 + positions1[0][1][j] ** 2 + positions1[0][2][j] ** 2
+            rmsd[j] += positions[0][0][j] ** 2 + positions[0][1][j] ** 2 + positions[0][2][j] ** 2
+            rmsd1[j] += positions1[0][0][j] ** 2 + positions1[0][1][j] ** 2 + positions1[0][2][j] ** 2
 
-    #finding MSD by dividing sum of square displacments by N
+    #finding RMSD by dividing sum of square displacments by N
     for i in range(steps + 1):
-        msd[i] = msd[i]/N
-        msd1[i] = msd1[i]/N
+        rmsd[i] = np.sqrt(rmsd[i]/N)
+        rmsd1[i] = np.sqrt(rmsd1[i]/N)
 
-    #plotting MSD vs. time
-    plt.plot(positions[1], msd, label = "Incident")
-    plt.plot(positions1[1], msd1, label = "Overshoot")
-    plt.xlabel("Time")
-    plt.ylabel("MSD")
+    #finding analytical rmsd
+    M=100
+    initial_guesses = [(n + 0.499999) * np.pi for n in range(1, M+1)]
+    alphas = []
+
+    for guess in initial_guesses:
+        root = newton_raphson(guess)
+        
+        if root is not None and root > 0 and (len(alphas) == 0 or abs(root - alphas[-1]) > 1e-8):
+            alphas.append(root)
+    
+    r_values = np.linspace(0, R, 500)
+    rmsd_an = [sphere_rmsd_analytical(t, N, D, R, r_values, alphas) for t in positions[1]]
+
+    #plotting RMSD vs. time
+    plt.plot(positions[1], rmsd, label = "Incident")
+    plt.plot(positions1[1], rmsd1, label = "Overshoot")
+    plt.plot(positions[1], rmsd_an, label = "Theory")
+    plt.xlabel("Time (s)")
+    plt.ylabel("RMSD (um)")
+    plt.title("Timestep: " + str(dt) + ", D: " + str(D) + ", R: " + str(R) + ", Steps: " + str(steps) + ", N: " + str(N))
     plt.legend()
     plt.show()
 
+    #creating a 3d spherical mesh
+    theta = np.linspace(0, 2 * np.pi, 100)      
+    phi = np.linspace(0, np.pi, 50)
+
+    phi, theta = np.meshgrid(phi, theta)
+    x = R * np.cos(theta) * np.sin(phi)
+    y = R * np.sin(theta) * np.sin(phi)
+    z = R * np.cos(phi)
+
+    fig = plt.figure(figsize=(6,6))
+    ax = fig.add_subplot(111, projection='3d')
+    ax.plot_wireframe(x, y, z, color='gray', linewidth=0.5)
+
+    ax.set_box_aspect([1,1,1])
+    ax.set_xlabel('x')
+    ax.set_ylabel('y')
+    ax.set_zlabel('z')
+
     #plotting a single particle trajectory for incident condition
-    fig = plt.figure()
-    ax = fig.add_subplot(111, projection="3d")
     ax.plot(
         positions[0][0],
         positions[0][1],
@@ -148,9 +231,26 @@ def main():
     ax.set_title("Trajectory of Single Particle (Incident)")
     plt.show()
 
+    #creating a 3d spherical mesh
+    theta = np.linspace(0, 2 * np.pi, 100)      
+    phi = np.linspace(0, np.pi, 50)
+
+    phi, theta = np.meshgrid(phi, theta)
+    x = R * np.cos(theta) * np.sin(phi)
+    y = R * np.sin(theta) * np.sin(phi)
+    z = R * np.cos(phi)
+
+    fig = plt.figure(figsize=(6,6))
+    ax = fig.add_subplot(111, projection='3d')
+    ax.plot_wireframe(x, y, z, color='gray', linewidth=0.5)
+
+    ax.set_box_aspect([1,1,1])
+    ax.set_xlabel('x')
+    ax.set_ylabel('y')
+    ax.set_zlabel('z')
+
     #plotting a single particle trajectory for overshoot condition
-    fig2 = plt.figure()
-    ax = fig2.add_subplot(111, projection="3d")
+    
     ax.plot(
         positions1[0][0],
         positions1[0][1],

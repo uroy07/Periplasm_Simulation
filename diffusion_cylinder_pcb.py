@@ -44,30 +44,30 @@ def cylinder(x, y, z, nSteps, D, dt, R, L):
 
 def main():
     #simulating particles
-    steps = 1000
+    steps = 100000
     N = 1000
     sqMean = [0] * (steps + 1)
 
     for i in range(N):
-        positions1 = cylinder(0, 0, 1, steps, 5, 0.1, 0.5, 2)
+        positions1 = cylinder(0, 0, 1.5, steps, 0.7, 0.000001, 0.5, 3)
         for j in range(steps + 1):
             sqMean[j] += (positions1[0][j] - positions1[0][0]) ** 2 + (positions1[1][j] - positions1[1][0]) ** 2 + (positions1[2][j] - positions1[2][0]) ** 2
 
     for i in range(steps + 1):
         sqMean[i] = sqMean[i]/N
 
-    timepoints = getTimes(steps, 0.001)
+    timepoints = getTimes(steps, 0.000001)
 
     #graphing MSD vs time
     plt.plot(timepoints, sqMean)
-    plt.xlabel("Time (us)")
-    plt.ylabel("MSD")
+    plt.xlabel("Time (s)")
+    plt.ylabel("MSD (um^2)")
     plt.show()
 
     #graphing trajectories of four particles
-    positions2 = cylinder(0, 0, 0.25, steps, 5, 0.001, 0.5, 2)
-    positions3 = cylinder(0.2, 0.2, 1.25, steps, 5, 0.001, 0.5, 2)
-    positions4 = cylinder(-0.2, -0.2, 1.75, steps, 5, 0.001, 0.5, 2)
+    positions2 = cylinder(0, 0, 0.25, steps, 0.7, 0.000001, 0.5, 3)
+    positions3 = cylinder(0.2, 0.2, 1.25, steps, 0.7, 0.000001, 0.5, 3)
+    positions4 = cylinder(-0.2, -0.2, 1.75, steps, 0.7, 0.000001, 0.5, 3)
 
     fig = plt.figure()
     ax = fig.add_subplot(111, projection="3d")

@@ -1,5 +1,6 @@
 import numpy as np
 import matplotlib.pyplot as plt
+from scipy.integrate import simpson
 
 #generates timepoints
 def getTimes(nSteps, dt):
@@ -41,41 +42,129 @@ def sphere_shell(x, y, z, nSteps, D, dt, R1, R2):
         
     return positions
 
+#using Newton Raphson to find roots
+def newton_raphson(x1, R1, R2, M=100, tol = 1e-8):
+    for i in range(M):
+        fx = np.tan((R2 - R1) * x1) - x1 * (R2 - R1) / (1 + R1 * R2 * x1 ** 2)
+        dfx = ((R2 - R1) / np.cos((R2 - R1) * x1) ** 2) - (R2 - R1) * (1 - R1 * R2 * x1 ** 2) / (1 + R1 * R2 * x1 ** 2) ** 2
+
+        if dfx == 0:
+            return None
+        
+        x2 = x1 - fx/dfx
+
+        if(abs(x2 - x1) < tol):
+            return x2
+        
+        x1 = x2
+    return None
+
+#calculates the concentration at a specific time and position
+def cspheres_calc_conc(t, N, R1, R2, r0, r, D, alphas):
+    conc_sum = 0
+
+    for alpha in alphas:
+        Rn_r = np.sqrt(1 + R2 ** 2 * alpha ** 2) * (np.sin((r - R1) * alpha) + R1 * alpha * np.cos((r - R1) * alpha)) / np.sqrt((R2 - R1) * ((R1 ** 2 * alpha ** 2 )+ 1) * ((R2 ** 2 * alpha ** 2) + 1) + (-R1 + R2) * (-1 + R1 * R2 * alpha ** 2))
+        Rn_r0 = np.sqrt(1 + R2 ** 2 * alpha ** 2) * (np.sin((r0 - R1) * alpha) + R1 * alpha * np.cos((r0 - R1) * alpha)) / np.sqrt((R2 - R1) * ((R1 ** 2 * alpha ** 2 )+ 1) * ((R2 ** 2 * alpha ** 2) + 1) + (-R1 + R2) * (-1 + R1 * R2 * alpha ** 2))
+        term = (N / (2 * np.pi * r * r0)) * np.exp(-D * alpha ** 2 * t) * Rn_r * Rn_r0
+        conc_sum += term
+        
+    return conc_sum + 3 * N / (4 * np.pi * (R2 ** 3 - R1 ** 3))
+
+#calculates rmsrd at a specific time
+def cspheres_rmsrd_analytical(t, N, D, R1, R2, r0, r_values, alphas):
+    v_r_t = np.array([cspheres_calc_conc(t, N, R1, R2, r0, r, D, alphas) for r in r_values])
+
+    r_squared_v = r_values ** 4 * v_r_t
+    r_v = r_values ** 2 * v_r_t
+
+    num = simpson(r_squared_v, r_values)
+    den = simpson(r_v, r_values)
+
+    print("Analytical RMSD at Time " + str(t) + " has been calculated.")
+    if num/den >= 0:
+        return np.sqrt(num/den)
+    
+    return None
+
 def main():
     #simulating particles
-    steps = 1000
+    steps = 1500
     N = 1000
-    sqMean = [0] * (steps + 1)
+    R1 = 0.48
+    R2 = 0.5
+    D = 0.7
+    dt = 0.000001
+    rmsr = [0] * (steps + 1)
+    timepoints = getTimes(steps, dt)
 
     for i in range(N):
-        positions1 = sphere_shell(0, 0.78, 0, steps, 0.5, 0.001, 0.775, 0.8)
+        positions = sphere_shell(0, R1, 0, steps, D, dt, R1, R2)
+        if (i + 1) % 10 == 0:
+            print("Particle number " + str(i + 1) + " of " + str(N) + " has been simulated using the overshoot.")
         for j in range(steps + 1):
-            sqMean[j] += (positions1[j][0] - positions1[0][0]) ** 2 + (positions1[j][1] - positions1[0][1]) ** 2 + (positions1[j][2] - positions1[0][2]) ** 2
+            rmsr[j] += (positions[j][0]) ** 2 + (positions[j][1]) ** 2 + (positions[j][2]) ** 2
 
     for i in range(steps + 1):
-        sqMean[i] = sqMean[i]/N
+        rmsr[i] = np.sqrt(rmsr[i]/N)
 
-    timepoints = getTimes(steps, 0.001)
+    #analytical rmsd graph
+    M = 100
+    initial_guesses = [((1 + 2 * 0.999 * n) / (2 * (R2 - R1))) * np.pi for n in range(1, M+1)]
+    
+    alphas = []
+    for guess in initial_guesses:
+        root = newton_raphson(guess, R1, R2, M)
+    
+        #Append only unique positive roots
+        if root is not None and root > 0 and (len(alphas) == 0 or abs(root - alphas[-1]) > 1e-8):
+            alphas.append(root)
 
-    #graphing MSD vs time
-    plt.plot(timepoints, sqMean)
-    plt.xlabel("Time (us)")
-    plt.ylabel("MSD")
+    r_values = np.linspace(R1, R2, 1000)
+    rmsr_an = [cspheres_rmsrd_analytical(t, N, D, R1, R2, R1, r_values, alphas) for t in timepoints]
+
+    #graphing Root Mean Squared Radial Displacement vs time
+    plt.plot(timepoints, np.array(rmsr) - R1, label = "Simulation")
+    plt.plot(timepoints, np.array(rmsr_an) - R1, label = "Theory")
+    plt.xlabel("Time (s)")
+    plt.ylabel("Root Mean Squared Radial Displacement (um)")
+    plt.title("Concentric Spheres, Timestep: " + str(dt) + ", D: " + str(D) + ", R1: " + str(R1) + ", R2: " + str(R2) + ", Steps: " + str(steps) + ", N: " + str(N))
+    plt.legend()
     plt.show()
 
-    #graphing trajectories of four particles
-    positions1 = np.array(positions1)
-    positions2 = np.array(sphere_shell(-0.78, 0, 0, steps, 0.5, 0.001, 0.775, 0.8))
-    positions3 = np.array(sphere_shell(0, 0, -0.78, steps, 0.5, 0.001, 0.775, 0.8))
-    positions4 = np.array(sphere_shell(0.5, -0.5, 0.37, steps, 0.5, 0.001, 0.775, 0.8))
+    #creating a 3d spherical mesh
+    theta = np.linspace(0, 2 * np.pi, 100)      
+    phi = np.linspace(0, np.pi, 50)
 
-    fig = plt.figure()
-    ax = fig.add_subplot(111, projection="3d")
+    phi, theta = np.meshgrid(phi, theta)
+    x = R1 * np.cos(theta) * np.sin(phi)
+    y = R1 * np.sin(theta) * np.sin(phi)
+    z = R1 * np.cos(phi)
+
+    x2 = R2 * np.cos(theta) * np.sin(phi)
+    y2 = R2 * np.sin(theta) * np.sin(phi)
+    z2 = R2 * np.cos(phi)
+
+    fig = plt.figure(figsize=(6,6))
+    ax = fig.add_subplot(111, projection='3d')
+    ax.plot_wireframe(x, y, z, color='gray', linewidth=0.2)
+    ax.plot_wireframe(x2, y2, z2, color='gray', linewidth=0.2)
+
+    ax.set_box_aspect([1,1,1])
+    ax.set_xlabel('x')
+    ax.set_ylabel('y')
+    ax.set_zlabel('z')
+
+    #graphing trajectories of four particles
+    positions = np.array(positions)
+    positions2 = np.array(sphere_shell(-0.49, 0, 0, steps, D, dt, R1, R2))
+    positions3 = np.array(sphere_shell(0, 0, -0.49, steps, D, dt, R1, R2))
+    positions4 = np.array(sphere_shell(0, 0, 0.5, steps,  D, dt, R1, R2))
 
     ax.plot(
-        positions1[:,0],
-        positions1[:,1],
-        positions1[:,2]
+        positions[:,0],
+        positions[:,1],
+        positions[:,2]
     )
     ax.plot(
         positions2[:,0],

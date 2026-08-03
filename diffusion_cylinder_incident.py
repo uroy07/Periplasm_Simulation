@@ -81,6 +81,7 @@ def main():
     N = 1000
     sqMean = [0] * (steps + 1)
     sqMean1 = [0] * (steps + 1)
+    timepoints = getTimes(steps, 0.001)
 
     for i in range(N):
         positions = cylinder_incident(0, 0, 1, steps, 2, 0.001, 0.8, 2)
@@ -93,8 +94,7 @@ def main():
         sqMean[i] = sqMean[i]/N
         sqMean1[i] = sqMean1[i]/N
 
-    timepoints = getTimes(steps, 0.001)
-
+    
     #graphing MSD vs time
     plt.plot(timepoints, sqMean, label="Incident")
     plt.plot(timepoints, sqMean1, label="Overshoot")
@@ -104,9 +104,9 @@ def main():
     plt.show()
 
     #graphing trajectories of four particles
-    positions2 = cylinder_incident(0, 0, 0.25, steps, 2, 0.001, 0.8, 2)
-    positions3 = cylinder_incident(0.2, 0.2, 1.25, steps, 2, 0.001, 0.8, 2)
-    positions4 = cylinder_incident(-0.2, -0.2, 1.75, steps, 2, 0.001, 0.8, 2)
+    positions2 = cylinder_incident(0, 0, 0.25, steps, 2, 0.1, 0.1, 2)
+    positions3 = cylinder_incident(0.0, 0, 1.25, steps, 2, 0.1, 0.1, 2)
+    positions4 = cylinder_incident(-0.1, 0, 0, steps, 2, 0.1, 0.1, 2)
 
     fig = plt.figure()
     ax = fig.add_subplot(111, projection="3d")

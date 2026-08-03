@@ -1,44 +1,17 @@
 import numpy as np
 import matplotlib.pyplot as plt
-from diffusion_nested_spheres import sphere_shell
-
-#using Newton Raphson to find roots
-def newton_raphson(x1, R1, R2, tol = 1e-8, M=200):
-    for i in range(M):
-        fx = np.tan((R2 - R1) * x1) - x1 * (R2 - R1) / (1 + R1 * R2 * x1 ** 2)
-        dfx = ((R2 - R1) / np.cos((R2 - R1) * x1) ** 2) - (R2 - R1) * (1 - R1 * R2 * x1 ** 2) / (1 + R1 * R2 * x1 ** 2) ** 2
-
-        if dfx == 0:
-            return None
-        
-        x2 = x1 - fx/dfx
-
-        if(abs(x2 - x1) < tol):
-            return x2
-        
-        x1 = x2
-    return None
-
-#finding concentration at a specific time and position
-def calc_conc(t, N, R1, R2, r0, r, D, alphas):
-    conc_sum = 0
-    for alpha in alphas:
-        Rn_r = np.sqrt(1 + R2 ** 2 * alpha ** 2) * (np.sin((r - R1) * alpha) + R1 * alpha * np.cos((r - R1) * alpha)) / np.sqrt((R2 - R1) * ((R1 ** 2 * alpha ** 2 )+ 1) * (R2 ** 2 * alpha ** 2) + (-R1 + R2) * (-1 + R1 * R2 * alpha ** 2))
-        Rn_r0 = np.sqrt(1 + R2 ** 2 * alpha ** 2) * (np.sin((r0 - R1) * alpha) + R1 * alpha * np.cos((r0 - R1) * alpha)) / np.sqrt((R2 - R1) * ((R1 ** 2 * alpha ** 2 )+ 1) * (R2 ** 2 * alpha ** 2) + (-R1 + R2) * (-1 + R1 * R2 * alpha ** 2))
-        term = (N / (2 * np.pi * r)) * np.exp(-D * alpha **2 * t) * Rn_r * Rn_r0
-        conc_sum += term
-    return conc_sum + 3 * N / (4 * np.pi * (R2 ** 3 - R1 ** 3))
-                                            
+from diffusion_nested_spheres import sphere_shell, cspheres_calc_conc, newton_raphson
+                                   
 def main():
     #initializing parameters
-    M = 200
-    radius_inner = 0.8
-    radius_outer = 1
-    timestep = 0.001
+    M = 1000
+    radius_inner = 0.48
+    radius_outer = 0.5
+    timestep = 0.000001
     N = 1000
-    D = 0.5
+    D = 0.7
     steps = 1000
-    numbins=25
+    numbins = 50
 
     #initial guesses based on asymptotes
     initial_guesses = [((1 + 2 * 0.999 * n) / (2 * (radius_outer - radius_inner))) * np.pi for n in range(1, M+1)]
@@ -59,9 +32,9 @@ def main():
 
     i=0
     while(radius_inner + i * 0.0001 <= radius_outer):
-        conc_t1 = calc_conc(timestep, N, radius_inner, radius_outer, radius_inner, radius_inner + i * 0.0001, D, alphas)
-        conc_t2 = calc_conc(timestep * 2, N, radius_inner, radius_outer, radius_inner, radius_inner + i * 0.0001, D, alphas)
-        conc_t3 = calc_conc(timestep * 5, N, radius_inner, radius_outer, radius_inner, radius_inner + i * 0.0001, D, alphas)
+        conc_t1 = cspheres_calc_conc(timestep, N, radius_inner, radius_outer, radius_inner, radius_inner + i * 0.0001, D, alphas)
+        conc_t2 = cspheres_calc_conc(timestep * 2, N, radius_inner, radius_outer, radius_inner, radius_inner + i * 0.0001, D, alphas)
+        conc_t3 = cspheres_calc_conc(timestep * 5, N, radius_inner, radius_outer, radius_inner, radius_inner + i * 0.0001, D, alphas)
         
         concs1.append(conc_t1)
         concs2.append(conc_t2)
