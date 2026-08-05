@@ -139,7 +139,7 @@ def main():
     plt.plot(timepoints, np.array(rmsrd) - R1, label = "Simulation")
     plt.plot(timepoints, np.array(rmsrd_an) - R1, label = "Theory")
     plt.xlabel("Time (s)")
-    plt.ylabel("Root Mean Squared Radial Distance (um)")
+    plt.ylabel("Root Mean Squared Radial Displacement (um)")
     plt.legend()
     plt.title("Concentric Cylinders, Timestep: " + str(dt) + ", D: " + str(D) + ", R1: " + str(R1) + ", R2: " + str(R2) + ", Steps: " + str(steps) + ", N: " + str(N))
     plt.show()
