@@ -5,7 +5,7 @@ from diffusion_nested_cylinders import cylinder_shell, newton_raphson, ccylinder
 
 def main():
     #initializing parameters
-    radius_inner = 0.48
+    radius_inner = 0.45
     radius_outer = 0.5
     timestep = 0.000001
     N = 1000
@@ -72,15 +72,15 @@ def main():
             vol = np.pi * (bins[mols + 1] ** 2 - bins[mols] ** 2)
             countsAll[time][mols] /= vol
 
-    plt.stairs(countsAll[0], bins, label="t=0.000001 (sim)", color="darkblue")
-    plt.stairs(countsAll[1], bins, label="t=0.000002 (sim)", color="darkgreen")
-    plt.stairs(countsAll[2], bins, label="t=0.000005 (sim)", color="darkred")
-    plt.plot(positions, concs1, label = "t=0.000001 (theory)", color="dodgerblue")
-    plt.plot(positions, concs2, label = "t=0.000002 (theory)",color="lime")
-    plt.plot(positions, concs3, label = "t=0.000005 (theory)",color="red")
-    plt.title("Concentration vs. Position in Concentric Cylinders with Uniform Initial Condition")
-    plt.xlabel("Distance from Center")
-    plt.ylabel("Concentration")
+    plt.stairs(countsAll[0], bins, label=f"t={timestep} s (sim)", color="darkblue")
+    plt.stairs(countsAll[1], bins, label=f"t={timestep * 2} s (sim)", color="darkgreen")
+    plt.stairs(countsAll[2], bins, label="t=5e-06 s (sim)", color="darkred")
+    plt.plot(positions, concs1, label =f"t={timestep} s (theory)", color="dodgerblue")
+    plt.plot(positions, concs2, label =f"t={timestep * 2} s (theory)",color="lime")
+    plt.plot(positions, concs3, label ="t=5e-06 s (theory)",color="red")
+    #plt.title("Concentration vs. Position in Concentric Circles with Uniform Initial Condition")
+    plt.xlabel("Distance from Center (um)")
+    plt.ylabel("Concentration (copies/um^2)")
     plt.legend()
     plt.show()
 

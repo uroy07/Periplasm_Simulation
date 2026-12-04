@@ -17,8 +17,8 @@ def main():
     
     #constants
     radius = 0.5
-    timestep = 1 * 10 ** -6
-    N = 5000
+    timestep = 1 * 10 ** -3
+    N = 1000
     D = 0.7
 
     concs1 = []
@@ -84,24 +84,24 @@ def main():
             vol = 4 / 3 * np.pi * (bins2[mols+1] ** 3 - bins2[mols] ** 3)
             countsAll2[time][mols] /= vol
 
-    plt.stairs(countsAll1[0], bins1, label="t=0.0001 us (sim, incident)", color="darkblue")
-    plt.stairs(countsAll1[1], bins1, label="t=0.0002 us (sim, incident)", color="darkgreen")
-    plt.stairs(countsAll1[2], bins1, label="t=0.0005 us (sim, incident)", color="darkred")
-    plt.plot(positions, concs1, label = "t=0.0001 us (theory)", color="dodgerblue")
-    plt.plot(positions, concs2, label = "t=0.0002 us (theory)",color="lime")
-    plt.plot(positions, concs3, label = "t=0.0005 us (theory)",color="red")
+    plt.stairs(countsAll1[0], bins1, label= f"t={timestep} s (sim, incident)", color="darkblue")
+    plt.stairs(countsAll1[1], bins1, label= f"t={timestep * 2} s (sim, incident)", color="darkgreen")
+    plt.stairs(countsAll1[2], bins1, label= f"t={timestep * 5} s (sim, incident)", color="darkred")
+    plt.plot(positions, concs1, label = f"t={timestep} s (theory)", color="dodgerblue")
+    plt.plot(positions, concs2, label = f"t={timestep * 2} s (theory)",color="lime")
+    plt.plot(positions, concs3, label = f"t={timestep * 5} s (theory)",color="red")
     plt.xlabel("Distance from Center (um)")
     plt.ylabel("Concentration (copies/um^3)")
     plt.title("Concentration vs. Position Comparting Simulation to Theory in Sphere with Incident Condition")
     plt.legend()
     plt.show()
 
-    plt.stairs(countsAll2[0], bins2, label = "t=0.0001 s (sim, overshoot)", color="darkblue")
-    plt.stairs(countsAll2[1], bins2, label = "t=0.0002 s (sim, overshoot)", color="darkgreen")
-    plt.stairs(countsAll2[2], bins2, label = "t=0.0005 s (sim, overshoot)", color="darkred")
-    plt.plot(positions, concs1, label = "t=0.0001 s (theory)", color="dodgerblue")
-    plt.plot(positions, concs2, label = "t=0.0002 s (theory)",color="lime")
-    plt.plot(positions, concs3, label = "t=0.0005 s (theory)",color="red")
+    plt.stairs(countsAll2[0], bins2, label = f"t={timestep} s (sim, overshoot)", color="darkblue")
+    plt.stairs(countsAll2[1], bins2, label = f"t={timestep * 2} s (sim, overshoot)", color="darkgreen")
+    plt.stairs(countsAll2[2], bins2, label = f"t={timestep * 5} s (sim, overshoot)", color="darkred")
+    plt.plot(positions, concs1, label = f"t={timestep} s (theory)", color="dodgerblue")
+    plt.plot(positions, concs2, label = f"t={timestep * 2} s (theory)",color="lime")
+    plt.plot(positions, concs3, label = f"t={timestep * 5} s (theory)",color="red")
     plt.xlabel("Distance from Center (um)")
     plt.ylabel("Concentration (copies/um^3)")
     plt.title("Concentration vs. Position Comparting Simulation to Theory in Sphere with Overshoot Condition")

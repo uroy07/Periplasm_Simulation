@@ -5,7 +5,7 @@ from scipy.integrate import simpson
 #reflecting incident vector condition
 def sphere(nSteps, D, dt, R):
     #initializing positions and time
-    positions = [[0], [0], [0]]
+    positions = [[0.48], [0], [0]]
     times =[0]
     
     for num in range(nSteps):
@@ -74,11 +74,11 @@ def sphere(nSteps, D, dt, R):
     return [positions, times]
 
 #reflecting overshoot condition
-def sphere_over(nSteps, D, dt, R):
+def sphere_over(x, y, z, nSteps, D, dt, R):
     #initializing position and time
-    positions = [[0], [0], [0]]
+    positions = [[x], [y], [z]]
     times =[0]
-    xNew, yNew, zNew = 0, 0, 0
+    xNew, yNew, zNew = x, y, z
     
     for num in range(nSteps):
         #tracking time
@@ -150,9 +150,41 @@ def sphere_rmsd_analytical(t, N, D, R, r_values, alphas):
     
     return None
 
+def nerdss_traj(N, filepath):
+    positions = [[[0],[0],[0]] for _ in range(N)]
+    #x_vals, y_vals, z_vals = [], [], []
+
+    with open(filepath, "r") as f:
+        lines = f.readlines()
+
+    n_lines = len(lines)
+    i = 0 
+    while i < n_lines:
+        
+        line = lines[i].strip()
+        if not line:
+            i += 1
+            continue
+
+        n_atoms = int(line)     # frame header: exact count, safe in your case
+        i += 2                  # skip count line + "iteration: N" comment line
+
+        tracker = 0
+        for a in range(n_atoms):
+            parts = lines[i].split()
+            print(parts)
+            if(i % 2 == 0):
+                positions[tracker][0].append(float(parts[1]))
+                positions[tracker][1].append(float(parts[2]))
+                positions[tracker][2].append(float(parts[3]))
+                tracker += 1
+            i += 1
+
+    return positions
+
 def main():
     #finding RMSD at each timepoint
-    steps = 1500
+    steps = 10000
     N = 1000
     R = 0.5
     D = 0.7
@@ -164,7 +196,7 @@ def main():
     for i in range(N):
         positions = sphere(steps, D, dt, R) #trajectories when reflection is based on the incident vector
         print("Particle number " + str(i + 1) + " of " + str(N) + " has been simulated using the incident vector.")
-        positions1 = sphere_over(steps, D, dt, R) #trajectories when reflection is based on the overshoot
+        positions1 = sphere_over(0.48, 0, 0, steps, D, dt, R) #trajectories when reflection is based on the overshoot
         print("Particle number " + str(i + 1) + " of " + str(N) + " has been simulated using the overshoot.")
 
         for j in range(steps + 1):
@@ -178,6 +210,7 @@ def main():
         rmsd1[i] = np.sqrt(rmsd1[i]/N)
 
     #finding analytical rmsd
+
     M=100
     initial_guesses = [(n + 0.499999) * np.pi for n in range(1, M+1)]
     alphas = []
@@ -191,16 +224,30 @@ def main():
     r_values = np.linspace(0, R, 500)
     rmsd_an = [sphere_rmsd_analytical(t, N, D, R, r_values, alphas) for t in positions[1]]
 
+    #find rmsd from nerdss
+    nerdss_pos = nerdss_traj(N, "/Users/urna/Simulations/08142026/2_final/DATA/trajectory.xyz")
+    print(nerdss_pos)
+    rmsd_nerdss = [0] * (steps + 1)
+    for i in range(N):
+        for j in range(steps + 1):
+            rmsd_nerdss[j] += (nerdss_pos[i][0][j]/1000) ** 2 + (nerdss_pos[i][1][j]/1000) ** 2 + (nerdss_pos[i][2][j]/1000) ** 2
+
+    for i in range(steps + 1):
+        rmsd_nerdss[i] = np.sqrt(rmsd_nerdss[i]/N)
+
     #plotting RMSD vs. time
+    
+    plt.plot(positions[1], rmsd_an, label = "Theory")
     plt.plot(positions[1], rmsd, label = "Incident")
     plt.plot(positions1[1], rmsd1, label = "Overshoot")
-    plt.plot(positions[1], rmsd_an, label = "Theory")
+    plt.plot(positions[1], rmsd_nerdss, label = "NERDSS")
     plt.xlabel("Time (s)")
-    plt.ylabel("RMSD (um)")
+    plt.ylabel("RMSRD (um)")
     plt.title("Timestep: " + str(dt) + ", D: " + str(D) + ", R: " + str(R) + ", Steps: " + str(steps) + ", N: " + str(N))
     plt.legend()
     plt.show()
 
+    """
     #creating a 3d spherical mesh
     theta = np.linspace(0, 2 * np.pi, 100)      
     phi = np.linspace(0, np.pi, 50)
@@ -256,12 +303,32 @@ def main():
         positions1[0][1],
         positions1[0][2]
     )
+    positions2 = sphere_over(0, 0.48, 0, steps, D, dt, R)
+    positions3 = sphere_over(0, 0, 0.48, steps, D, dt, R)
+    positions4 = sphere_over(0, 0, 0, steps, D, dt, R)
+
+    ax.plot(
+        positions2[0][0],
+        positions2[0][1],
+        positions2[0][2]
+    )
+    ax.plot(
+        positions3[0][0],
+        positions3[0][1],
+        positions3[0][2]
+    )
+    ax.plot(
+        positions4[0][0],
+        positions4[0][1],
+        positions4[0][2]
+    )
     ax.set_xlabel("x")
     ax.set_ylabel("y")
     ax.set_zlabel("z")
     ax.set_title("Trajectory of Single Particle (Overshoot)")
     plt.show()
 
+    """
 if __name__ == "__main__":
     main()
 

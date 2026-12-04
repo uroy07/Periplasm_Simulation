@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 def main():
     #initializing parameters
     radius = 0.5
-    timestep = 0.000001
+    timestep = 0.00001
     N = 1000
     D = 0.7
     length = 3
@@ -54,12 +54,12 @@ def main():
             vol = np.pi * (bins[mols+1] ** 2 - bins[mols] ** 2)
             countsAll[time][mols] /= vol
 
-    plt.stairs(countsAll[0], bins, label="t=0.0001 s (sim)", color="darkblue")
-    plt.stairs(countsAll[1], bins, label="t=0.0002 s (sim)", color="darkgreen")
-    plt.stairs(countsAll[2], bins, label="t=0.0005 s (sim)", color="darkred")
-    plt.plot(positions, concs1, label = "t=0.0001 s (theory)", color="dodgerblue")
-    plt.plot(positions, concs2, label = "t=0.0002 s (theory)",color="lime")
-    plt.plot(positions, concs3, label = "t=0.0005 s (theory)",color="red")
+    plt.stairs(countsAll[0], bins, label=f"t={timestep} s (sim)", color="darkblue")
+    plt.stairs(countsAll[1], bins, label=f"t={timestep * 2} s (sim)", color="darkgreen")
+    plt.stairs(countsAll[2], bins, label=f"t={timestep * 5} s (sim)", color="darkred")
+    plt.plot(positions, concs1, label = f"t={timestep} s (theory)", color="dodgerblue")
+    plt.plot(positions, concs2, label = f"t={timestep * 2} s (theory)",color="lime")
+    plt.plot(positions, concs3, label = f"t={timestep * 5} s (theory)",color="red")
     plt.title("Concentration vs. Position in Cylinder (Overshoot)")
     plt.xlabel("Distance from Center (um)")
     plt.ylabel("Concentration (copies/um^3)")

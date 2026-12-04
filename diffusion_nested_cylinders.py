@@ -18,7 +18,7 @@ def cylinder_shell(x, y, z, nSteps, D, dt, R1, R2, L):
 
     for num in range(nSteps):
         #finding next position
-        xNew += np.sqrt(2 * D * dt) * np.random.randn()
+        xNew += np.sqrt(2 * D * dt) * np.random.randn()#use same seed for debugging
         yNew += np.sqrt(2 * D * dt) * np.random.randn()
         zNew += np.sqrt(2 * D * dt) * np.random.randn()
 
@@ -96,7 +96,7 @@ def ccylinders_rmsrd_analytical(t, N, D, R1, R2, r0, r_values, alphas):
 
 def main():
     #simulating particles
-    steps = 1500
+    steps = 10000
     N = 1000
     R1 = 0.48
     R2 = 0.50
@@ -106,7 +106,7 @@ def main():
 
     timepoints = getTimes(steps, dt)
     rmsrd = [0] * (steps + 1)
-
+    
     for i in range(N):
         positions = cylinder_shell(0, 0.48, 1, steps, D, dt, R1, R2, L)
         if (i + 1) % 10 == 0:
@@ -116,7 +116,7 @@ def main():
 
     for i in range(steps + 1):
         rmsrd[i] = np.sqrt(rmsrd[i]/N)
-
+    """
     #finding analytical rmsd
     #initial guesses for alphas
     x = np.linspace(0.1, 15800, num = 100000)
@@ -141,9 +141,9 @@ def main():
     plt.xlabel("Time (s)")
     plt.ylabel("Root Mean Squared Radial Displacement (um)")
     plt.legend()
-    plt.title("Concentric Cylinders, Timestep: " + str(dt) + ", D: " + str(D) + ", R1: " + str(R1) + ", R2: " + str(R2) + ", Steps: " + str(steps) + ", N: " + str(N))
+    #plt.title("Concentric Cylinders, Timestep: " + str(dt) + ", D: " + str(D) + ", R1: " + str(R1) + ", R2: " + str(R2) + ", Steps: " + str(steps) + ", N: " + str(N))
     plt.show()
-
+    """
     #plotting cylindrical mesh
     theta = np.linspace(0, 2 * np.pi, 50)
     z = np.linspace(0, L, 50)

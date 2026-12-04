@@ -16,6 +16,7 @@ def nonuniform_periplasm(x, y, z, nSteps, D, dt, R1, R2, L1, L2):
     xNew, yNew, zNew = x, y, z
 
     for num in range(nSteps):
+
         #finding next position
         xNew += np.sqrt(2 * D * dt) * np.random.randn()
         yNew += np.sqrt(2 * D * dt) * np.random.randn()
@@ -28,16 +29,18 @@ def nonuniform_periplasm(x, y, z, nSteps, D, dt, R1, R2, L1, L2):
         if(zNew > L1/2 and np.sqrt(xNew ** 2 + yNew ** 2 + (zNew - L1/2) ** 2) < R1):
             magnitudeNew = np.sqrt(xNew ** 2 + yNew ** 2 + (zNew - L1/2) ** 2)
         elif(zNew > L2/2 and np.sqrt(xNew ** 2 + yNew ** 2 + (zNew - L2/2) ** 2) > R2):
-            magnitudeNew = np.sqrt(xNew ** 2 + yNew ** 2 + (zNew - L2/2) ** 2)     
+            magnitudeNew = np.sqrt(xNew ** 2 + yNew ** 2 + (zNew - L2/2) ** 2) 
         elif(zNew < -L1/2 and np.sqrt(xNew ** 2 + yNew ** 2 + (zNew - (-L1/2)) ** 2) < R1):
             magnitudeNew = np.sqrt(xNew ** 2 + yNew ** 2 + (zNew - (-L1/2)) ** 2)
         elif(zNew < -L2/2 and np.sqrt(xNew ** 2 + yNew ** 2 + (zNew - (-L2/2)) ** 2) > R2):
             magnitudeNew = np.sqrt(xNew ** 2 + yNew ** 2 + (zNew - (-L2/2)) ** 2)
-        elif(zNew < L2/2 and zNew > -L2/2 and (np.sqrt(xNew ** 2 + yNew ** 2) > R2 or np.sqrt(xNew ** 2 + yNew ** 2) < R1)):
-            magnitudeNew = np.sqrt(xNew ** 2 + yNew ** 2)
+        elif ((zNew <= -L1 / 2 and zNew >= -L2 / 2) or (zNew >= L1 / 2 and zNew <= L2 / 2)) and np.sqrt(xNew ** 2 + yNew ** 2) < R1:
+            cont = False 
+        elif(zNew <= L2/2 and zNew >= -L2/2 and (np.sqrt(xNew ** 2 + yNew ** 2) > R2 or np.sqrt(xNew ** 2 + yNew ** 2) < R1)):
+            magnitudeNew = np.sqrt(xNew ** 2 + yNew ** 2)  
         else:
-            cont = False
-        
+            cont = False  
+
         #continuing to reflect until within bounds
         while(cont):  
             unitNewX, unitNewY = xNew / magnitudeNew, yNew / magnitudeNew
@@ -58,6 +61,8 @@ def nonuniform_periplasm(x, y, z, nSteps, D, dt, R1, R2, L1, L2):
                 unitNewZ = (zNew - (-L2/2)) / magnitudeNew
                 d = magnitudeNew - R2
                 xNew, yNew, zNew = xNew - 2 * d * unitNewX, yNew - 2 * d * unitNewY, zNew - 2 * d * unitNewZ
+            elif ((zNew <= -L1 / 2 and zNew >= -L2 / 2) or (zNew >= L1 / 2 and zNew <= L2 / 2)) and np.sqrt(xNew ** 2 + yNew ** 2) < R1:
+                pass
             elif(magnitudeNew < R1):
                 d = R1 - magnitudeNew
                 xNew, yNew = xNew + 2 * d * unitNewX, yNew + 2 * d * unitNewY
@@ -68,16 +73,18 @@ def nonuniform_periplasm(x, y, z, nSteps, D, dt, R1, R2, L1, L2):
             if(zNew > L1/2 and np.sqrt(xNew ** 2 + yNew ** 2 + (zNew - L1/2) ** 2) < R1):
                 magnitudeNew = np.sqrt(xNew ** 2 + yNew ** 2 + (zNew - L1/2) ** 2)
             elif(zNew > L2/2 and np.sqrt(xNew ** 2 + yNew ** 2 + (zNew - L2/2) ** 2) > R2):
-                magnitudeNew = np.sqrt(xNew ** 2 + yNew ** 2 + (zNew - L2/2) ** 2)     
+                magnitudeNew = np.sqrt(xNew ** 2 + yNew ** 2 + (zNew - L2/2) ** 2)
             elif(zNew < -L1/2 and np.sqrt(xNew ** 2 + yNew ** 2 + (zNew - (-L1/2)) ** 2) < R1):
                 magnitudeNew = np.sqrt(xNew ** 2 + yNew ** 2 + (zNew - (-L1/2)) ** 2)
             elif(zNew < -L2/2 and np.sqrt(xNew ** 2 + yNew ** 2 + (zNew - (-L2/2)) ** 2) > R2):
                 magnitudeNew = np.sqrt(xNew ** 2 + yNew ** 2 + (zNew - (-L2/2)) ** 2)
-            elif(zNew < L2/2 and zNew > -L2/2  and (np.sqrt(xNew ** 2 + yNew ** 2) > R2 or np.sqrt(xNew ** 2 + yNew ** 2) < R1)):
+            elif ((zNew <= -L1 / 2 and zNew >= -L2 / 2) or (zNew >= L1 / 2 and zNew <= L2 / 2)) and np.sqrt(xNew ** 2 + yNew ** 2) < R1:
+                cont = False            
+            elif(zNew <= L2/2 and zNew >= -L2/2  and (np.sqrt(xNew ** 2 + yNew ** 2) > R2 or np.sqrt(xNew ** 2 + yNew ** 2) < R1)):
                 magnitudeNew = np.sqrt(xNew ** 2 + yNew ** 2)
             else:
-                cont = False
-        
+                cont = False  
+
         #tracking positions
         positions[0].append(xNew)
         positions[1].append(yNew)
@@ -90,30 +97,31 @@ D = 0.7
 dt = 0.000001
 R1 = 0.48
 R2 = 0.5
-L1 = 2.96
+L1 = 2.94
 L2 = 3
-steps = 200000
+steps = 100000
 N = 1000
 timepoints = getTimes(steps, dt)
 
 #finding MSD
-msd = [0] * (steps + 1)
+rmsd = [0] * (steps + 1)
 
 for i in range(N):
-    positions1 = nonuniform_periplasm(0, 0, -1.97, steps, D, dt, R1, R2, L1, L2)
-    if(i+1) % 10 == 0:
-        print("Particle number " + str(i + 1) + " of " + str(N) + " has been simulated.")
+
+    positions1 = nonuniform_periplasm(0.48, 0, -1.475, steps, D, dt, R1, R2, L1, L2)
+    #if(i+1) % 10 == 0:
+    print("Particle number " + str(i + 1) + " of " + str(N) + " has been simulated.")
     for j in range(steps + 1):
-        msd[j] += (positions1[0][j] - positions1[0][0]) ** 2 + (positions1[1][j] - positions1[1][0]) ** 2 + (positions1[2][j] - positions1[2][0]) ** 2
+        rmsd[j] += (positions1[0][j] - positions1[0][0]) ** 2 + (positions1[1][j] - positions1[1][0]) ** 2 + (positions1[2][j] - positions1[2][0]) ** 2
 
 for i in range(steps + 1):
-    msd[i] = msd[i]/N
+    rmsd[i] = np.sqrt(rmsd[i]/N)
 
 #graphing MSD vs time
-plt.plot(timepoints, msd)
+plt.plot(timepoints, rmsd)
 plt.xlabel("Time (s)")
-plt.ylabel("MSD (um)")
-plt.title("Nonuniform Periplasm, Timestep: " + str(dt) + ", D: " + str(D) + ", R1: " + str(R1) + ", R2: " + str(R2) + ", Steps: " + str(steps) + ", N: " + str(N))
+plt.ylabel("RMSD (um)")
+plt.title("Nonuniform Periplasm, Timestep: " + str(dt) + ", D: " + str(D) + ", R1: " + str(R1) + ", R2: " + str(R2) + ", L1: " + str(L1) + ", L2: " + str(L2) + ", Steps: " + str(steps) + ", N: " + str(N))
 plt.show()
 
 #graphing trajectories of four particles
@@ -147,9 +155,9 @@ xd1 = R1 * np.cos(theta) * np.sin(phi)
 yd1 = R1 * np.sin(theta) * np.sin(phi)
 zd1 = R1 * np.cos(phi) - L1/2
 
-xd2 = R1 * np.cos(theta) * np.sin(phi)
-yd2 = R1 * np.sin(theta) * np.sin(phi)
-zd2 = R1 * np.cos(phi) - L2/2
+xd2 = R2 * np.cos(theta) * np.sin(phi)
+yd2 = R2 * np.sin(theta) * np.sin(phi)
+zd2 = R2 * np.cos(phi) - L2/2
 
 ax.plot_wireframe(xd1, yd1, zd1, color='gray', linewidth=0.05)
 ax.plot_wireframe(xd2, yd2, zd2, color='gray', linewidth=0.05)
@@ -194,5 +202,5 @@ ax.set_xlabel("x")
 ax.set_ylabel("y")
 ax.set_zlabel("z")
 ax.set_aspect("equal")
-ax.set_title("Trajectories of Four Particles Staring at Different Points")
+#ax.set_title("Trajectories of Four Particles Staring at Different Points")
 plt.show()

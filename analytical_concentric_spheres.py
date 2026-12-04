@@ -4,14 +4,14 @@ from diffusion_nested_spheres import sphere_shell, cspheres_calc_conc, newton_ra
                                    
 def main():
     #initializing parameters
-    M = 1000
-    radius_inner = 0.48
+    M = 100
+    radius_inner = 0.45
     radius_outer = 0.5
     timestep = 0.000001
     N = 1000
     D = 0.7
     steps = 1000
-    numbins = 50
+    numbins = 100
 
     #initial guesses based on asymptotes
     initial_guesses = [((1 + 2 * 0.999 * n) / (2 * (radius_outer - radius_inner))) * np.pi for n in range(1, M+1)]
@@ -70,15 +70,15 @@ def main():
             vol = 4 / 3 * np.pi * (bins[mols + 1] ** 3 - bins[mols] ** 3)
             countsAll[time][mols] /= vol
 
-    plt.stairs(countsAll[0], bins, label="t=0.001 (sim)", color="darkblue")
-    plt.stairs(countsAll[1], bins, label="t=0.002 (sim)", color="darkgreen")
-    plt.stairs(countsAll[2], bins, label="t=0.005 (sim)", color="darkred")
-    plt.plot(positions, np.array(concs1), label = "t=0.001 (theory)", color="dodgerblue")
-    plt.plot(positions, np.array(concs2), label = "t=0.002 (theory)",color="lime")
-    plt.plot(positions, np.array(concs3), label = "t=0.005 (theory)",color="red")
-    plt.xlabel("Distance from Center")
-    plt.ylabel("Concentration")
-    plt.title("Concentric Spheres: Concentration vs. Position Graph Comparing Simulation and Theory")
+    plt.stairs(countsAll[0], bins, label=f"t={timestep} s (sim)", color="darkblue")
+    plt.stairs(countsAll[1], bins, label=f"t={timestep * 2} s (sim)", color="darkgreen")
+    plt.stairs(countsAll[2], bins, label="t=5e-06 s (sim)", color="darkred")
+    plt.plot(positions, np.array(concs1), label =f"t={timestep} s (theory)", color="dodgerblue")
+    plt.plot(positions, np.array(concs2), label =f"t={timestep * 2} s (theory)",color="lime")
+    plt.plot(positions, np.array(concs3), label ="t=5e-06 s (theory)",color="red")
+    plt.xlabel("Distance from Center (um)")
+    plt.ylabel("Concentration (copies/um^3)")
+    #plt.title("Concentric Spheres: Concentration vs. Position Graph Comparing Simulation and Theory")
     plt.legend()
     plt.show()
 if __name__ == "__main__":

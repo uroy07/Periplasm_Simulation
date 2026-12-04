@@ -153,8 +153,8 @@ def main():
     plt.plot(timepoints, rmsd1, label="Overshoot")
     plt.plot(timepoints, rmsd_an, label="Theory")
     plt.xlabel("Time (s)")
-    plt.ylabel("RMSD (um)")
-    plt.title("Timestep: " + str(timestep) + ", D: " + str(D) + ", R: " + str(R) + ", Length:" + str(L) + ", Steps: " + str(steps) + ", N: " + str(N))
+    plt.ylabel("RMSRD (um)")
+    #plt.title("Timestep: " + str(timestep) + ", D: " + str(D) + ", R: " + str(R) + ", Length:" + str(L) + ", Steps: " + str(steps) + ", N: " + str(N))
     plt.legend()
     plt.show()
 

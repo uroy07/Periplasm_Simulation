@@ -89,7 +89,7 @@ def cspheres_rmsrd_analytical(t, N, D, R1, R2, r0, r_values, alphas):
 
 def main():
     #simulating particles
-    steps = 1500
+    steps = 10000
     N = 1000
     R1 = 0.48
     R2 = 0.5
@@ -107,7 +107,7 @@ def main():
 
     for i in range(steps + 1):
         rmsr[i] = np.sqrt(rmsr[i]/N)
-
+    """
     #analytical rmsd graph
     M = 100
     initial_guesses = [((1 + 2 * 0.999 * n) / (2 * (R2 - R1))) * np.pi for n in range(1, M+1)]
@@ -128,10 +128,10 @@ def main():
     plt.plot(timepoints, np.array(rmsr_an) - R1, label = "Theory")
     plt.xlabel("Time (s)")
     plt.ylabel("Root Mean Squared Radial Displacement (um)")
-    plt.title("Concentric Spheres, Timestep: " + str(dt) + ", D: " + str(D) + ", R1: " + str(R1) + ", R2: " + str(R2) + ", Steps: " + str(steps) + ", N: " + str(N))
+    #plt.title("Concentric Spheres, Timestep: " + str(dt) + ", D: " + str(D) + ", R1: " + str(R1) + ", R2: " + str(R2) + ", Steps: " + str(steps) + ", N: " + str(N))
     plt.legend()
     plt.show()
-
+    """
     #creating a 3d spherical mesh
     theta = np.linspace(0, 2 * np.pi, 100)      
     phi = np.linspace(0, np.pi, 50)
